@@ -52,3 +52,20 @@ generaStrategie(GiriTotali, Lista) :-
         ),
         Lista).
 
+strategiaOttimale(GiriTotali, Migliore) :-
+    generaStrategie(GiriTotali, Lista),
+    trovaOttimale(Lista, Migliore).
+
+trovaOttimale([], []).
+trovaOttimale([Strategia], Strategia).
+
+% A parità di tempo conserva la prima strategia generata.
+trovaOttimale([Testa, Seconda | Resto], Migliore) :-
+    trovaOttimale([Seconda | Resto], MiglioreCoda),
+    Testa = [_, _, _, TempoTesta],
+    MiglioreCoda = [_, _, _, TempoCoda],
+    ( TempoTesta =< TempoCoda ->
+        Migliore = Testa
+    ;
+        Migliore = MiglioreCoda
+    ).
