@@ -1,16 +1,30 @@
 # Strategie di gara F1 in Prolog
 
-**Stato del progetto** · Il simulatore a una sosta genera le strategie e seleziona automaticamente quella più veloce.
+**Stato del progetto** · Il simulatore a una sosta genera le strategie, seleziona la più veloce e ordina la classifica completa con Merge Sort. Il confronto con due soste è il prossimo sviluppo.
 
 In una gara di 10 giri, quando conviene cambiare gomme? Il simulatore calcola il tempo di gara per ogni giro di sosta e ogni coppia di mescole diverse. Con tre mescole e nove giri di sosta possibili genera 54 strategie.
 
 ## Avvio
 
-Dalla cartella del progetto, con SWI-Prolog installato, esegui
+Installa [SWI-Prolog](https://www.swi-prolog.org/Download.html) e [scarica il progetto](https://github.com/AlexB3ll1/f1-strategie-prolog/archive/refs/heads/main.zip). Estrai lo ZIP, apri il terminale nella cartella che contiene `strategie.pl` ed esegui
 
 ```sh
 swipl strategie.pl
 ```
+
+Al prompt di Prolog incolla solo la query, incluso il punto finale. Per vedere le prime tre strategie su 10 giri, prova
+
+```prolog
+classificaStrategie(10, [Prima, Seconda, Terza | _]).
+```
+
+| Sosta dopo il giro | Partenza | Secondo stint | Tempo | Distacco |
+| ---: | --- | --- | ---: | ---: |
+| 5 | soft | media | 822,0 s | 0,0 s |
+| 5 | media | soft | 822,0 s | 0,0 s |
+| 4 | media | soft | 822,4 s | +0,4 s |
+
+La query restituisce tre liste nel formato `[GiroSosta, Gomma1, Gomma2, TempoTotale]`. La tabella mostra anche il distacco calcolato rispetto alla prima. Per ottenere tutte le strategie usa `classificaStrategie(10, Classifica).` A parità di tempo il Merge Sort mantiene l’ordine di generazione.
 
 Per simulare quattro giri su soft e sei su media, inserisci questa query nel terminale Prolog.
 
