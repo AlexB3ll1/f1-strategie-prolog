@@ -69,3 +69,55 @@ trovaOttimale([Testa, Seconda | Resto], Migliore) :-
     ;
         Migliore = MiglioreCoda
     ).
+
+len([], 0).
+
+len([ _ | Resto] , N) :-
+    len(Resto, N1),
+    N is N1 + 1.
+
+dividiLista(Lista, 0 , [], Lista).
+
+dividiLista([Head | Tail], Giro, [Head | Prima], Dopo) :-
+    Giro > 0,
+    NuovoGiro is Giro - 1,
+    dividiLista(Tail, NuovoGiro, Prima, Dopo).
+
+dividiMeta(Lista, Sinistra, Destra) :-
+    len(Lista, X),
+    Meta is X // 2,
+    dividiLista(Lista, Meta, Sinistra, Destra).
+
+merge([], L, L).
+
+merge([H | T], [], [H | T]).
+
+merge([H1 | T1], [H2 | T2], [H1 | Resto]) :-
+    H1 = [_, _, _, Tempo1],
+    H2 = [_, _, _, Tempo2],
+    Tempo1 =< Tempo2,
+    merge(T1, [H2 | T2], Resto).
+
+merge([H1 | T1], [H2 | T2], [H2 | Resto]) :-
+    H1 = [_, _, _, Tempo1],
+    H2 = [_, _, _, Tempo2],
+    Tempo1 > Tempo2,
+    merge([H1 | T1], T2, Resto).
+
+
+mergeSort([], []).
+
+mergeSort([X], [X]).
+
+mergeSort([A, B | Resto], Ordinata) :-
+    dividiMeta([A, B | Resto], Sinistra, Destra),
+
+    mergeSort(Sinistra, OrdinataS),
+    mergeSort(Destra, OrdinataD),
+
+    merge(OrdinataS, OrdinataD, Ordinata).
+
+
+classificaStrategie(GiriTotali, Classifica) :-
+    generaStrategie(GiriTotali, Lista),
+    mergeSort(Lista, Classifica).
