@@ -1,6 +1,6 @@
 # Strategie di gara F1 in Prolog
 
-**Stato: in sviluppo** · Simulazione a una sosta funzionante. La selezione automatica della strategia più veloce (`strategiaOttimale/2`) è in lavorazione.
+**Stato del progetto** · Il simulatore a una sosta genera le strategie e seleziona automaticamente quella più veloce.
 
 In una gara di 10 giri, quando conviene cambiare gomme? Il simulatore calcola il tempo di gara per ogni giro di sosta e ogni coppia di mescole diverse. Con tre mescole e nove giri di sosta possibili genera 54 strategie.
 
@@ -19,6 +19,16 @@ strategia(10, 4, soft, media, T).
 ```
 
 Il primo stint dura 316,8 secondi e il secondo 486. Con i 20 secondi della sosta il totale è **822,8 secondi**.
+
+## Trovare la strategia più veloce
+
+```prolog
+strategiaOttimale(10, Migliore).
+```
+
+La risposta è `Migliore = [5, soft, media, 822.0]`. Il simulatore sceglie di partire con le soft e passare alle medie dopo cinque giri. Il tempo totale include la sosta.
+
+Anche la sequenza media → soft al quinto giro richiede 822 secondi. A parità di tempo, `trovaOttimale/2` conserva la prima strategia nell’ordine di generazione. Se la gara dura un solo giro, manca un giro di sosta valido e il risultato è `[]`.
 
 ## Confrontare le alternative
 
