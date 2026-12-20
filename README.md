@@ -1,6 +1,6 @@
 # Strategie di gara F1 in Prolog
 
-**Stato del progetto** · Il simulatore a una sosta genera le strategie, seleziona la più veloce e ordina la classifica completa con Merge Sort. Il confronto con due soste è il prossimo sviluppo.
+**Stato del progetto** · Il simulatore a una sosta genera le strategie, seleziona la più veloce e ordina la classifica completa con Merge Sort. Per due soste puoi simulare una strategia e generare tutte le combinazioni valide. La classifica e la ricerca del minimo per ora coprono solo le strategie a una sosta.
 
 In una gara di 10 giri, quando conviene cambiare gomme? Il simulatore calcola il tempo di gara per ogni giro di sosta e ogni coppia di mescole diverse. Con tre mescole e nove giri di sosta possibili genera 54 strategie.
 
@@ -53,6 +53,26 @@ Anche la sequenza media → soft al quinto giro richiede 822 secondi. A parità 
 | `tutteStrategie(10, 4, L).` | Sei combinazioni di mescole per la sosta al quarto giro |
 | `generaStrategie(10, L), length(L, N).` | 54 combinazioni, ciascuna nel formato `[GiroSosta, Gomma1, Gomma2, TempoTotale]` |
 
+## Due soste
+
+Per una gara di 50 giri con soste dopo il giro 15 e il giro 35, prova
+
+```prolog
+strategiaDueSoste(50, 15, 35, soft, media, hard, T).
+```
+
+I tre stint durano 15, 20 e 15 giri. Il risultato è `T = 4221.0` secondi, inclusi 40 secondi ai box.
+
+Per contare le strategie e verificare che tutti i campi abbiano un valore, esegui
+
+```prolog
+generaStrategieDiverse(5, Lista), length(Lista, N), ground(Lista).
+```
+
+Su 5 giri ci sono 6 coppie di soste e 24 sequenze di gomme per coppia, quindi **144 strategie**. Ogni elemento ha la forma `[Sosta1, Sosta2, G1, G2, G3, TempoTotale]`.
+
+Servono almeno 3 giri, due soste in ordine crescente prima del traguardo e almeno due mescole diverse. È possibile montare un set nuovo della stessa mescola in due stint consecutivi.
+
 ## Modello
 
 I parametri sono simulati. Ogni giro aggiunge un ritardo costante al tempo del giro precedente. Dopo il cambio gomme, il primo giro della nuova mescola riparte dal suo tempo base.
@@ -63,4 +83,4 @@ I parametri sono simulati. Ogni giro aggiunge un ritardo costante al tempo del g
 | media | 80 s | 0,4 s |
 | hard | 82 s | 0,2 s |
 
-Il modello considera una sola sosta tra il primo e il penultimo giro. Per modificare i parametri, aggiorna i fatti `gomma/3` e `costoSosta/1` in [strategie.pl](strategie.pl).
+Ogni sosta costa 20 secondi. Per modificare i parametri, aggiorna i fatti `gomma/3` e `costoSosta/1` in [strategie.pl](strategie.pl).
