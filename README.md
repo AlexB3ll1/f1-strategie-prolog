@@ -86,6 +86,18 @@ Su 5 giri ci sono 6 coppie di soste e 24 sequenze di gomme per coppia, quindi **
 
 Servono almeno 3 giri, due soste in ordine crescente prima del traguardo e almeno due mescole diverse. È possibile montare un set nuovo della stessa mescola in due stint consecutivi.
 
+## Circuiti
+
+[circuiti.pl](circuiti.pl) contiene i 24 circuiti del calendario originario 2026, inclusi Sakhir e Jeddah. Ogni fatto `circuito(Nome, Giri, CostoSosta)` indica i giri nominali e un costo simulato in secondi. Il file viene caricato automaticamente da `strategie.pl`.
+
+```prolog
+circuito(monza, Giri, Costo).
+circuitiLunghi(70, Nomi).
+classificaCircuito(monza, [Prima | _]).
+```
+
+Il filtro restituisce i circuiti con più di 70 giri. La classifica di Monza confronta una e due soste su 53 giri. Per ora usa il costo globale di 20 secondi. I 24 secondi registrati per Monza sono un parametro per il prossimo esercizio.
+
 ## Modello
 
 I parametri sono simulati. Ogni giro aggiunge un ritardo costante al tempo del giro precedente. Dopo il cambio gomme, il primo giro della nuova mescola riparte dal suo tempo base.
