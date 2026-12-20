@@ -1,3 +1,5 @@
+:- ensure_loaded('circuiti.pl').
+
 costoSosta(20).
 
 gomma(soft, 78, 0.8).
@@ -187,3 +189,11 @@ classificaCompleta(GiriTotali, Risultato) :-
     Classifica = [Testa | _],
     ultimoElemento(Testa, Tempo),
     calcoloDistacchi(Classifica, Tempo, Risultato).
+
+% La classifica usa per ora il costo globale di costoSosta/1.
+classificaCircuito(Nome, Classifica) :-
+    circuito(Nome, NumeroGiri, _),
+    classificaGenerale(NumeroGiri, Classifica).
+
+circuitiLunghi(Soglia, Lista) :-
+    findall(Nome, (circuito(Nome, Giri, _), Giri > Soglia), Lista).
