@@ -1,8 +1,8 @@
 # Strategie di gara F1 in Prolog
 
-**Stato del progetto** · Il simulatore a una sosta genera le strategie, seleziona la più veloce e ordina la classifica completa con Merge Sort. Per due soste puoi simulare una strategia e generare tutte le combinazioni valide. La classifica e la ricerca del minimo per ora coprono solo le strategie a una sosta.
+**Stato del progetto** · Il simulatore confronta strategie a una e due soste, le ordina con Merge Sort e calcola il distacco dalla prima.
 
-In una gara di 10 giri, quando conviene cambiare gomme? Il simulatore calcola il tempo di gara per ogni giro di sosta e ogni coppia di mescole diverse. Con tre mescole e nove giri di sosta possibili genera 54 strategie.
+In una gara di 10 giri, quando conviene cambiare gomme? Con una sola sosta, il simulatore calcola il tempo di gara per ogni giro di sosta e ogni coppia di mescole diverse. Con tre mescole e nove giri di sosta possibili genera 54 strategie.
 
 ## Avvio
 
@@ -34,7 +34,20 @@ strategia(10, 4, soft, media, T).
 
 Il primo stint dura 316,8 secondi e il secondo 486. Con i 20 secondi della sosta il totale è **822,8 secondi**.
 
-## Trovare la strategia più veloce
+## Classifica generale con distacchi
+
+Per confrontare una e due soste servono almeno tre giri. Prova
+
+```prolog
+classificaCompleta(10, [Prima, Seconda, Terza | _]).
+```
+
+Su 10 giri la classifica comprende 54 strategie a una sosta e 864 a due soste. Le prime due chiudono in 822 secondi a pari merito. La terza è a circa 0,4 secondi. I decimali possono mostrare piccole differenze dovute all'aritmetica in virgola mobile.
+
+- `classificaGenerale/2` ordina le strategie per tempo totale. A parità di tempo quelle a due soste precedono quelle a una sosta perché vengono concatenate per prime.
+- `classificaCompleta/2` aggiunge il distacco in secondi dopo il tempo totale. Usa queste righe per la visualizzazione. Per `trovaOttimale/2` e `mergeSort/2` usa le strategie senza distacco, perché leggono il tempo dall'ultimo campo.
+
+## Trovare la strategia più veloce a una sosta
 
 ```prolog
 strategiaOttimale(10, Migliore).
