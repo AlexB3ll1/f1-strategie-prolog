@@ -1,3 +1,5 @@
+:- use_module(library(random), [random_between/3, random_member/2]).
+:- use_module(library(pairs), [pairs_values/2]).
 :- ensure_loaded('circuiti.pl').
 
 % Le query senza costo esplicito usano il valore predefinito.
@@ -7,14 +9,17 @@ costoValido(Costo) :-
     number(Costo),
     Costo >= 0.
 
-gomma(soft, 78, 0.8).
-gomma(media, 80, 0.4).
-gomma(hard, 82, 0.2).
+% gomma(Mescola, TempoBase, Degrado, DurataMassimaSimulata).
+gomma(soft, 78, 0.8, 20).
+gomma(media, 80, 0.4, 35).
+gomma(hard, 82, 0.2, 50).
+
+gomma(G, Base, Degrado) :- gomma(G, Base, Degrado, _).
 
 tempoGiro(Mescola, Giro, Tempo) :-
-    gomma(Mescola, TempoG, Degrado),
+    gomma(Mescola, TempoG, Degrado, Max),
     integer(Giro),
-    Giro > 0,
+    Giro > 0, Giro =< Max,
     Tempo is TempoG + ( Giro - 1 ) * Degrado.
 
 tempoStint(_, 0, 0).
@@ -63,14 +68,16 @@ generaStrategie(GiriTotali, Lista) :-
 
 generaStrategie(GiriTotali, CostoSosta, Lista) :-
     costoValido(CostoSosta),
-    UltimoGiro is GiriTotali - 1,
-    findall(
-        [GiroSosta, G1, G2, T],
-        (
-            between(1, UltimoGiro, GiroSosta),
-            strategia(GiriTotali, GiroSosta, G1, G2, CostoSosta, T)
-        ),
-        Lista).
+    integer(GiriTotali),
+    findall(A-[A,G1,G2,T],
+            piano(1, tutti, GiriTotali, CostoSosta, [A,G1,G2,T]),
+            Coppie),
+    ordinaPerSoste(Coppie, Lista).
+
+% A parità di tempo conserva la precedenza dei giri di sosta più bassi.
+ordinaPerSoste(Coppie, Lista) :-
+    keysort(Coppie, Ordinate),
+    pairs_values(Ordinate, Lista).
 
 strategiaOttimale(GiriTotali, Migliore) :-
     costoSosta(CostoSosta),
@@ -186,19 +193,55 @@ generaStrategieDiverse(GiriTotali, CostoSosta, Lista) :-
     costoValido(CostoSosta),
     integer(GiriTotali),
     GiriTotali >= 3,
-    UltimoGiro is GiriTotali - 1,
-    Penultimo is UltimoGiro - 1,
+    findall((A-B)-[A,B,G1,G2,G3,T],
+            piano(2, tutti, GiriTotali, CostoSosta, [A,B,G1,G2,G3,T]),
+            Coppie),
+    ordinaPerSoste(Coppie, Lista).
 
-    findall(
-        [Sosta1, Sosta2, G1, G2, G3, T],
-        (
-            between(1, Penultimo, Sosta1),
-            MinSeconda is Sosta1 + 1,
-            between(MinSeconda, UltimoGiro, Sosta2),
-            strategiaDueSoste(GiriTotali, Sosta1, Sosta2, G1, G2, G3, CostoSosta, T)
-        ),
-        Lista
-    ).
+% Prima si scelgono le gomme che possono coprire la distanza.
+mescole(1, N, [G1,G2], [M1,M2]) :-
+    N >= 2,
+    gomma(G1, _, _, M1), gomma(G2, _, _, M2),
+    dif(G1, G2),
+    N =< M1 + M2.
+mescole(2, N, [G1,G2,G3], [M1,M2,M3]) :-
+    N >= 3,
+    gomma(G1, _, _, M1), gomma(G2, _, _, M2), gomma(G3, _, _, M3),
+    dif([G1,G2,G3], [G1,G1,G1]),
+    N =< M1 + M2 + M3.
+
+scelta(tutti, K, N, G, M) :- mescole(K, N, G, M).
+scelta(casuale, K, N, G, M) :-
+    findall(Gomme-Limiti, mescole(K, N, Gomme, Limiti), Possibili),
+    random_member(G-M, Possibili).
+
+% Lascia almeno un giro per ogni stint successivo, senza eccederne la capacità.
+durata(Modo, Rimasti, Max, LimitiDopo, Giri) :-
+    sum_list(LimitiDopo, Capacita),
+    length(LimitiDopo, StintDopo),
+    Minimo is max(1, Rimasti - Capacita),
+    Massimo is min(Max, Rimasti - StintDopo),
+    Minimo =< Massimo,
+    scegliGiri(Modo, Minimo, Massimo, Giri).
+
+scegliGiri(tutti, Min, Max, Giri) :- between(Min, Max, Giri).
+scegliGiri(casuale, Min, Max, Giri) :- random_between(Min, Max, Giri).
+
+piano(1, Modo, N, Costo, [A,G1,G2,T]) :-
+    scelta(Modo, 1, N, [G1,G2], [M1,M2]),
+    durata(Modo, N, M1, [M2], A),
+    strategia(N, A, G1, G2, Costo, T).
+piano(2, Modo, N, Costo, [A,B,G1,G2,G3,T]) :-
+    scelta(Modo, 2, N, [G1,G2,G3], [M1,M2,M3]),
+    durata(Modo, N, M1, [M2,M3], A),
+    Rimasti is N - A,
+    durata(Modo, Rimasti, M2, [M3], Secondo),
+    B is A + Secondo,
+    strategiaDueSoste(N, A, B, G1, G2, G3, Costo, T).
+
+strategiaCasuale(Nome, Soste, Strategia) :-
+    circuito(Nome, N, Costo),
+    piano(Soste, casuale, N, Costo, Strategia).
 
 % Il tempo è l'ultimo campo di ogni strategia prima del calcolo dei distacchi.
 ultimoElemento([T], T).
