@@ -62,8 +62,8 @@ trovaOttimale([Strategia], Strategia).
 % A parità di tempo conserva la prima strategia generata.
 trovaOttimale([Testa, Seconda | Resto], Migliore) :-
     trovaOttimale([Seconda | Resto], MiglioreCoda),
-    Testa = [_, _, _, TempoTesta],
-    MiglioreCoda = [_, _, _, TempoCoda],
+    ultimoElemento(Testa, TempoTesta),
+    ultimoElemento(MiglioreCoda, TempoCoda),
     ( TempoTesta =< TempoCoda ->
         Migliore = Testa
     ;
@@ -93,14 +93,14 @@ merge([], L, L).
 merge([H | T], [], [H | T]).
 
 merge([H1 | T1], [H2 | T2], [H1 | Resto]) :-
-    H1 = [_, _, _, Tempo1],
-    H2 = [_, _, _, Tempo2],
+    ultimoElemento(H1, Tempo1),
+    ultimoElemento(H2, Tempo2),
     Tempo1 =< Tempo2,
     merge(T1, [H2 | T2], Resto).
 
 merge([H1 | T1], [H2 | T2], [H2 | Resto]) :-
-    H1 = [_, _, _, Tempo1],
-    H2 = [_, _, _, Tempo2],
+    ultimoElemento(H1, Tempo1),
+    ultimoElemento(H2, Tempo2),
     Tempo1 > Tempo2,
     merge([H1 | T1], T2, Resto).
 
@@ -163,3 +163,27 @@ generaStrategieDiverse(GiriTotali, Lista) :-
         ),
         Lista
     ).
+
+% Il tempo è l'ultimo campo di ogni strategia prima del calcolo dei distacchi.
+ultimoElemento([T], T).
+ultimoElemento([_ | Coda], T) :-
+    ultimoElemento(Coda, T).
+
+classificaGenerale(GiriTotali, Classifica) :-
+    generaStrategieDiverse(GiriTotali, Lista2Soste),
+    generaStrategie(GiriTotali, Lista1Sosta),
+    append(Lista2Soste, Lista1Sosta, Strategie),
+    mergeSort(Strategie, Classifica).
+
+calcoloDistacchi([], _, []).
+calcoloDistacchi([Testa | Coda], TempoMigliore, [NuovaTesta | Resto]) :-
+    ultimoElemento(Testa, TempoTesta),
+    Distacco is TempoTesta - TempoMigliore,
+    append(Testa, [Distacco], NuovaTesta),
+    calcoloDistacchi(Coda, TempoMigliore, Resto).
+
+classificaCompleta(GiriTotali, Risultato) :-
+    classificaGenerale(GiriTotali, Classifica),
+    Classifica = [Testa | _],
+    ultimoElemento(Testa, Tempo),
+    calcoloDistacchi(Classifica, Tempo, Risultato).
