@@ -121,3 +121,45 @@ mergeSort([A, B | Resto], Ordinata) :-
 classificaStrategie(GiriTotali, Classifica) :-
     generaStrategie(GiriTotali, Lista),
     mergeSort(Lista, Classifica).
+
+% Due soste e tre stint con almeno due mescole diverse.
+strategiaDueSoste(GiriTotali, Sosta1, Sosta2, Gomma1, Gomma2, Gomma3, TempoTotale) :-
+    integer(GiriTotali),
+    integer(Sosta1),
+    integer(Sosta2),
+    Sosta1 > 0,
+    Sosta2 > Sosta1,
+    Sosta2 < GiriTotali,
+    dif([Gomma1, Gomma2, Gomma3],
+        [Gomma1, Gomma1, Gomma1]),
+
+    GiriStint2 is Sosta2 - Sosta1,
+    GiriStint3 is GiriTotali - Sosta2,
+
+    tempoStint(Gomma1, Sosta1, TempoStint1),
+    tempoStint(Gomma2, GiriStint2, TempoStint2),
+    tempoStint(Gomma3, GiriStint3, TempoStint3),
+
+    costoSosta(TempoSosta),
+
+    TempoTotale is TempoStint1 +
+                   TempoStint2 +
+                   TempoStint3 +
+                   TempoSosta * 2.
+
+generaStrategieDiverse(GiriTotali, Lista) :-
+    integer(GiriTotali),
+    GiriTotali >= 3,
+    UltimoGiro is GiriTotali - 1,
+    Penultimo is UltimoGiro - 1,
+
+    findall(
+        [Sosta1, Sosta2, G1, G2, G3, T],
+        (
+            between(1, Penultimo, Sosta1),
+            MinSeconda is Sosta1 + 1,
+            between(MinSeconda, UltimoGiro, Sosta2),
+            strategiaDueSoste( GiriTotali, Sosta1, Sosta2, G1, G2, G3, T )
+        ),
+        Lista
+    ).
