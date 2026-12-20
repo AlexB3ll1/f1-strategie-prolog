@@ -96,7 +96,20 @@ circuitiLunghi(70, Nomi).
 classificaCircuito(monza, [Prima | _]).
 ```
 
-Il filtro restituisce i circuiti con più di 70 giri. La classifica di Monza confronta una e due soste su 53 giri. Per ora usa il costo globale di 20 secondi. I 24 secondi registrati per Monza sono un parametro per il prossimo esercizio.
+Il filtro restituisce i circuiti con più di 70 giri. La classifica di Monza confronta una e due soste su 53 giri. Il simulatore aggiunge 24 secondi per ogni sosta a Monza e 23 a Suzuka. Su entrambi i circuiti la prima strategia prevede due soste, ai giri 16 e 32, con media, media e hard. Il tempo totale è di 4468 secondi a Monza e 4466 a Suzuka.
+
+Per ottenere anche i distacchi, passa giri e costo a `classificaCompleta/3`.
+
+```prolog
+circuito(monza, Giri, Costo), classificaCompleta(Giri, Costo, [Prima | _]).
+```
+
+Per simulare un costo personalizzato, inserisci il costo in secondi prima del risultato. Deve essere un numero maggiore o uguale a zero.
+
+```prolog
+strategia(10, 4, soft, media, 24, T).
+strategiaDueSoste(50, 15, 35, soft, media, hard, 24, T).
+```
 
 ## Modello
 
@@ -108,4 +121,15 @@ I parametri sono simulati. Ogni giro aggiunge un ritardo costante al tempo del g
 | media | 80 s | 0,4 s |
 | hard | 82 s | 0,2 s |
 
-Ogni sosta costa 20 secondi. Per modificare i parametri, aggiorna i fatti `gomma/3` e `costoSosta/1` in [strategie.pl](strategie.pl).
+Le query per numero di giri senza costo esplicito mantengono il valore predefinito di 20 secondi. Per modificare i parametri, aggiorna i fatti `gomma/3` e `costoSosta/1` in [strategie.pl](strategie.pl).
+
+
+## Test
+
+Dalla cartella del progetto, esegui
+
+```sh
+swipl -s test.pl -g run_tests -t halt
+```
+
+I test controllano conteggio, ordinamento e tempi delle strategie su tutti i circuiti. Per verificare la somma ricorsiva dei giri usano la formula della progressione aritmetica.
