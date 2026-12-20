@@ -1,6 +1,11 @@
 :- ensure_loaded('circuiti.pl').
 
+% Le query senza costo esplicito usano il valore predefinito.
 costoSosta(20).
+
+costoValido(Costo) :-
+    number(Costo),
+    Costo >= 0.
 
 gomma(soft, 78, 0.8).
 gomma(media, 80, 0.4).
@@ -22,6 +27,11 @@ tempoStint(Mescola, NumeroGiri, TempoTotale) :-
 
 
 strategia(GiriTotali, GiroSosta, Gomma1, Gomma2, TempoTotale) :-
+    costoSosta(CostoSosta),
+    strategia(GiriTotali, GiroSosta, Gomma1, Gomma2, CostoSosta, TempoTotale).
+
+strategia(GiriTotali, GiroSosta, Gomma1, Gomma2, CostoSosta, TempoTotale) :-
+    costoValido(CostoSosta),
     integer(GiriTotali),
     integer(GiroSosta),
     GiroSosta > 0,
@@ -33,29 +43,41 @@ strategia(GiriTotali, GiroSosta, Gomma1, Gomma2, TempoTotale) :-
     tempoStint(Gomma1, GiroSosta, Tempo1),
     tempoStint(Gomma2, GiriStint2, Tempo2),
 
-    costoSosta(Costo),
-
-    TempoTotale is Tempo1 + Tempo2 + Costo.
+    TempoTotale is Tempo1 + Tempo2 + CostoSosta.
 
 tutteStrategie(GiriTotali, GiroSosta, Lista) :-
+    costoSosta(CostoSosta),
+    tutteStrategie(GiriTotali, GiroSosta, CostoSosta, Lista).
+
+tutteStrategie(GiriTotali, GiroSosta, CostoSosta, Lista) :-
+    costoValido(CostoSosta),
     findall(
         [G1, G2, T],
-        strategia(GiriTotali, GiroSosta, G1, G2, T),
+        strategia(GiriTotali, GiroSosta, G1, G2, CostoSosta, T),
         Lista
         ).
 
 generaStrategie(GiriTotali, Lista) :-
+    costoSosta(CostoSosta),
+    generaStrategie(GiriTotali, CostoSosta, Lista).
+
+generaStrategie(GiriTotali, CostoSosta, Lista) :-
+    costoValido(CostoSosta),
     UltimoGiro is GiriTotali - 1,
     findall(
         [GiroSosta, G1, G2, T],
         (
             between(1, UltimoGiro, GiroSosta),
-            strategia(GiriTotali, GiroSosta, G1, G2, T)
+            strategia(GiriTotali, GiroSosta, G1, G2, CostoSosta, T)
         ),
         Lista).
 
 strategiaOttimale(GiriTotali, Migliore) :-
-    generaStrategie(GiriTotali, Lista),
+    costoSosta(CostoSosta),
+    strategiaOttimale(GiriTotali, CostoSosta, Migliore).
+
+strategiaOttimale(GiriTotali, CostoSosta, Migliore) :-
+    generaStrategie(GiriTotali, CostoSosta, Lista),
     trovaOttimale(Lista, Migliore).
 
 trovaOttimale([], []).
@@ -121,11 +143,20 @@ mergeSort([A, B | Resto], Ordinata) :-
 
 
 classificaStrategie(GiriTotali, Classifica) :-
-    generaStrategie(GiriTotali, Lista),
+    costoSosta(CostoSosta),
+    classificaStrategie(GiriTotali, CostoSosta, Classifica).
+
+classificaStrategie(GiriTotali, CostoSosta, Classifica) :-
+    generaStrategie(GiriTotali, CostoSosta, Lista),
     mergeSort(Lista, Classifica).
 
 % Due soste e tre stint con almeno due mescole diverse.
 strategiaDueSoste(GiriTotali, Sosta1, Sosta2, Gomma1, Gomma2, Gomma3, TempoTotale) :-
+    costoSosta(CostoSosta),
+    strategiaDueSoste(GiriTotali, Sosta1, Sosta2, Gomma1, Gomma2, Gomma3, CostoSosta, TempoTotale).
+
+strategiaDueSoste(GiriTotali, Sosta1, Sosta2, Gomma1, Gomma2, Gomma3, CostoSosta, TempoTotale) :-
+    costoValido(CostoSosta),
     integer(GiriTotali),
     integer(Sosta1),
     integer(Sosta2),
@@ -142,14 +173,17 @@ strategiaDueSoste(GiriTotali, Sosta1, Sosta2, Gomma1, Gomma2, Gomma3, TempoTotal
     tempoStint(Gomma2, GiriStint2, TempoStint2),
     tempoStint(Gomma3, GiriStint3, TempoStint3),
 
-    costoSosta(TempoSosta),
-
     TempoTotale is TempoStint1 +
                    TempoStint2 +
                    TempoStint3 +
-                   TempoSosta * 2.
+                   CostoSosta * 2.
 
 generaStrategieDiverse(GiriTotali, Lista) :-
+    costoSosta(CostoSosta),
+    generaStrategieDiverse(GiriTotali, CostoSosta, Lista).
+
+generaStrategieDiverse(GiriTotali, CostoSosta, Lista) :-
+    costoValido(CostoSosta),
     integer(GiriTotali),
     GiriTotali >= 3,
     UltimoGiro is GiriTotali - 1,
@@ -161,7 +195,7 @@ generaStrategieDiverse(GiriTotali, Lista) :-
             between(1, Penultimo, Sosta1),
             MinSeconda is Sosta1 + 1,
             between(MinSeconda, UltimoGiro, Sosta2),
-            strategiaDueSoste( GiriTotali, Sosta1, Sosta2, G1, G2, G3, T )
+            strategiaDueSoste(GiriTotali, Sosta1, Sosta2, G1, G2, G3, CostoSosta, T)
         ),
         Lista
     ).
@@ -172,8 +206,12 @@ ultimoElemento([_ | Coda], T) :-
     ultimoElemento(Coda, T).
 
 classificaGenerale(GiriTotali, Classifica) :-
-    generaStrategieDiverse(GiriTotali, Lista2Soste),
-    generaStrategie(GiriTotali, Lista1Sosta),
+    costoSosta(CostoSosta),
+    classificaGenerale(GiriTotali, CostoSosta, Classifica).
+
+classificaGenerale(GiriTotali, CostoSosta, Classifica) :-
+    generaStrategieDiverse(GiriTotali, CostoSosta, Lista2Soste),
+    generaStrategie(GiriTotali, CostoSosta, Lista1Sosta),
     append(Lista2Soste, Lista1Sosta, Strategie),
     mergeSort(Strategie, Classifica).
 
@@ -185,15 +223,18 @@ calcoloDistacchi([Testa | Coda], TempoMigliore, [NuovaTesta | Resto]) :-
     calcoloDistacchi(Coda, TempoMigliore, Resto).
 
 classificaCompleta(GiriTotali, Risultato) :-
-    classificaGenerale(GiriTotali, Classifica),
+    costoSosta(CostoSosta),
+    classificaCompleta(GiriTotali, CostoSosta, Risultato).
+
+classificaCompleta(GiriTotali, CostoSosta, Risultato) :-
+    classificaGenerale(GiriTotali, CostoSosta, Classifica),
     Classifica = [Testa | _],
     ultimoElemento(Testa, Tempo),
     calcoloDistacchi(Classifica, Tempo, Risultato).
 
-% La classifica usa per ora il costo globale di costoSosta/1.
 classificaCircuito(Nome, Classifica) :-
-    circuito(Nome, NumeroGiri, _),
-    classificaGenerale(NumeroGiri, Classifica).
+    circuito(Nome, NumeroGiri, CostoSosta),
+    classificaGenerale(NumeroGiri, CostoSosta, Classifica).
 
 circuitiLunghi(Soglia, Lista) :-
     findall(Nome, (circuito(Nome, Giri, _), Giri > Soglia), Lista).
