@@ -6,7 +6,7 @@ In una gara di 10 giri, quando conviene cambiare gomme? Con una sola sosta, il s
 
 ## Avvio
 
-Installa [SWI-Prolog](https://www.swi-prolog.org/Download.html) e [scarica il progetto](https://github.com/AlexB3ll1/f1-strategie-prolog/archive/refs/heads/main.zip). Estrai lo ZIP, apri il terminale nella cartella che contiene `strategie.pl` ed esegui
+Installa [SWI-Prolog](https://www.swi-prolog.org/Download.html) e [scarica il progetto](https://github.com/AlexB3ll1/f1-strategie-prolog/archive/refs/heads/feature/soste-per-circuito.zip). Estrai lo ZIP, apri il terminale nella cartella che contiene `strategie.pl` ed esegui
 
 ```sh
 swipl strategie.pl
@@ -111,6 +111,21 @@ strategia(10, 4, soft, media, 24, T).
 strategiaDueSoste(50, 15, 35, soft, media, hard, 24, T).
 ```
 
+## Durata degli stint e simulazione casuale
+
+I limiti per set sono simulati. Soft 20 giri, media 35 e hard 50. Il quarto campo di `gomma/4` permette di modificarli. La vecchia query `gomma/3` continua a funzionare.
+
+```prolog
+strategiaCasuale(monza, 1, Strategia).
+strategiaCasuale(monza, 2, Strategia).
+```
+
+Per ogni query il simulatore estrae una sequenza di mescole tra quelle capaci di coprire la gara, poi una durata per ogni stint entro i limiti ancora possibili. L’ultimo stint copre i giri rimasti. Le singole strategie non sono tutte equiprobabili. Se nessuna combinazione è possibile, la query fallisce.
+
+Per esempio, su 53 giri con soft e media, il primo stint deve durare da 18 a 20 giri. Fermandosi prima del giro 18 si supererebbe il limite di 35 giri delle medie.
+
+La classifica esplora tutti gli intervalli validi in modo deterministico. A Monza restano 17.136 strategie a una o due soste.
+
 ## Modello
 
 I parametri sono simulati. Ogni giro aggiunge un ritardo costante al tempo del giro precedente. Dopo il cambio gomme, il primo giro della nuova mescola riparte dal suo tempo base.
@@ -121,7 +136,7 @@ I parametri sono simulati. Ogni giro aggiunge un ritardo costante al tempo del g
 | media | 80 s | 0,4 s |
 | hard | 82 s | 0,2 s |
 
-Le query per numero di giri senza costo esplicito mantengono il valore predefinito di 20 secondi. Per modificare i parametri, aggiorna i fatti `gomma/3` e `costoSosta/1` in [strategie.pl](strategie.pl).
+Le query per numero di giri senza costo esplicito mantengono il valore predefinito di 20 secondi. Per modificare i parametri, aggiorna i fatti `gomma/4` e `costoSosta/1` in [strategie.pl](strategie.pl).
 
 
 ## Test
